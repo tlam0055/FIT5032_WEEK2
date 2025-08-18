@@ -1,8 +1,8 @@
-import authors from "../assets/authors.json"
-import authors from "../assets/bookstores.json"
+
 
 <!-- JSONLab.vue -->
 <template>
+
   <div class="json-lab">
     <h1>🗄️ JSON Data & Vue Directives Lab</h1>
 
@@ -13,17 +13,32 @@ import authors from "../assets/bookstores.json"
       <h3>Iterating through Arrays</h3>
       <!-- Activity 6: Render a list containing author names and their birth years. Hint: Make use of the v-for directive to iterate through the array of authors. -->
       <!-- TODO: CODE TO RENDER LIST OF AUTHORS HERE -->
+       <ul>
+  <li v-for="author in authors" :key="author.id">
+    {{ author.name }} ({{ author.birthYear }})
+  </li>
+</ul>
       
       <h3>Filtering Arrays</h3>
       <!-- Activity 7: Render a list containing authors born after 1850. Hint: Make use of the v-for directive to iterate through the array of authors that you have filtered out. -->
       <p>Authors born after 1850:</p>
       <!-- TODO: CODE TO RENDER LIST OF AUTHORS HERE -->
+       <ul>
+  <li v-for="author in modernAuthors" :key="author.id"> 
+    {{ author.name }} ({{ author.birthYear }})
+  </li>
+</ul>
 
       <h3>Mapping Arrays</h3>
       <p>Famous works:</p>
       <ul>
         <!-- Activity 8: Render a list of all famous works. Hint: Use the v-for directive to iterate through the array of authors that you have filtered out. -->
         <!-- TODO: CODE TO RENDER LIST OF FAMOUS WORKS HERE -->
+         <ul>
+            <li v-for="(work, index) in allFamousWorks" :key="index">
+    {{ work }}
+  </li>
+</ul>
       </ul>
 
       <h3>Finding in Arrays</h3>
@@ -32,6 +47,12 @@ import authors from "../assets/bookstores.json"
       <h3>Nested Arrays/Objects</h3>
       <p>{{ austen?.name }}'s works:</p>
       <!-- Activity 9: Render a list of Austen's works. Hint: Use the v-for directive to iterate through the array of authors that you have filtered out. -->
+      <ul>
+        <li
+        v-for="(work, index) in austen?.famousWorks" :key="index">
+        {{ work.title }}
+      </li>
+      </ul>
       <!-- TODO: CODE TO RENDER LIST OF AUSTEN'S WORKS HERE -->
     </section>
 
@@ -41,24 +62,37 @@ import authors from "../assets/bookstores.json"
 
       <h3>Accessing Properties</h3>
       <p>
-        Company:
+        Company: {{ companyName }}
         <!-- Activity 9a: Get the company name from the bookstores object. -->
         <!-- TODO: CODE TO GET COMPANY NAME HERE -->
       </p>
 
       <p>
         Total Stores:
+        totalStores : {{ totalStores }}
         <!-- Activity 9b: Get the total number of stores from the bookstores object. -->
         <!-- TODO: CODE TO GET TOTAL STORES HERE -->
       </p>
 
       <h3>Iterating Object Properties</h3>
       <p>Store Types:</p>
+      <ul>
+        <li
+        v-for="([type, count], index) in storeTypes" :key="index">
+       {{ type }}: {{ count }}
+      </li>
+      </ul>
       <!-- Activity 10: Iterate through the storeTypes array and display the store type and the number of stores that use that type. -->
       <!-- TODO: CODE TO RENDER LIST OF STORE TYPES HERE -->
 
       <h3>Nested Objects</h3>
       <p>Opening Hours:</p>
+      <ul>
+        <li
+         v-for="([day,hours], index) in openingHours" :key="index">
+         {{ day }}: {{ hours.open }} - {{ hours.close }}
+        </li>
+      </ul>
       <!-- Activity 11: Iterate through the openingHours object and display the day of the week and the opening and closing times. -->
       <!-- TODO: CODE TO RENDER LIST OF OPENING HOURS HERE -->
 
@@ -66,6 +100,11 @@ import authors from "../assets/bookstores.json"
       <!-- Activity 12: Get the top sellers from the bookstores object. -->
       <!-- TODO: CODE TO GET TOP SELLERS HERE -->
       <p>We operate in:</p>
+      <ul>
+        <li v-for="(country, index) in countries" :key="index">
+          {{ country }}
+        </li>
+      </ul>
       <p>Our #1 seller:</p>
     </section>
 
@@ -75,13 +114,22 @@ import authors from "../assets/bookstores.json"
       <!-- Activity 13: Toggle the message visibility when the button is clicked. -->
       <!-- TODO: CODE TO TOGGLE MESSAGE VISIBILITY HERE. Hint: Use the v-if directive. -->
       <button @click="showMessage = !showMessage">Toggle Message</button>
-      <p class="message success">✨ You're a Vue superstar! ✨</p>
-      <p>Click the button to see a message.</p>
+      <p class="message success" v-if="showMessage">✨ You're a Vue superstar! ✨</p>
+      <p v-else>Click the button to see a message.</p>
     </section>
 
     <section class="lab-section">
       <h2>Attribute, Class and Style Binding with <code>v-bind</code></h2>
       <p>Highlighting Specific Authors:</p>
+      <ul>
+        <li
+          v-for="author in authors"
+          :key="author.id"
+          :class="{ highlight: author.name === 'George Orwell' }"
+          >
+             {{ author.name }} ({{ author.birthYear }})
+        </li>
+      </ul>
 
     </section>
   </div>
@@ -89,6 +137,19 @@ import authors from "../assets/bookstores.json"
 
 <script setup>
 import { ref, computed } from "vue"
+import authors from "../assets/authors.json"
+import bookstores from "../assets/bookstores.json"
+
+
+
+
+const companyName = ref(bookstores.name)
+const totalStores = ref(bookstores.totalStores)
+const storeTypes = ref(Object.entries(bookstores.storeTypes))
+const openingHours = ref(Object.entries(bookstores.openingHours))
+const countries = ref(bookstores.countries)
+const topSeller = ref(bookstores.topSellers[0])
+
 
 // Activity 1: Import JSON files (authors.json and bookstores.json)
 // TODO: CODE TO IMPORT JSON FILES HERE
@@ -98,23 +159,25 @@ const showMessage = ref(false)
 // Activity 2: Get authors born after 1850
 const modernAuthors = computed(() => {
   // TODO: CODE TO FILTER ARRAY OF AUTHORS HERE
-  authors.filter((author) => author.birthYear > 1850)
+  return authors.filter((author) => author.birthYear > 1850)
 })
 
 // Activity 3: Get all famous works
 const allFamousWorks = computed(() => {
   // TODO: CODE TO GET ALL FAMOUS WORKS HERE
-  authors.flatMap((author) => author.famousWorks.map((work) => work.title))
-})
+  return authors.flatMap((author) => author.famousWorks.map((work) => work.title))
+});
 
 // Activity 4: Find author by name
 const orwell = computed(() => {
   // TODO: CODE TO FIND AUTHOR BY NAME HERE
+  return authors.filter((author) => author.name === "George Orwell")
 })
 
 // Activity 5: Find author by ID
 const austen = computed(() => {
   // TODO: CODE TO FIND AUTHOR BY ID HERE
+  return authors.filter((author) => author.id === 2)
 })
 </script>
 
